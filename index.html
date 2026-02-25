@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facial AI Platform — Clinical Consultation</title>
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM
+       ============================================================ */
+    :root {
+      --bg-primary: #0a0a1a;
+      --bg-secondary: #12122a;
+      --bg-panel: #1a1a35;
+      --bg-card: #22224a;
+      --bg-hover: #2a2a55;
+      --text-primary: #e8e8f0;
+      --text-secondary: #9898b8;
+      --text-muted: #6868a0;
+      --accent: #7c5cff;
+      --accent-light: #a08cff;
+      --accent-glow: rgba(124, 92, 255, 0.3);
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --info: #60a5fa;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(124, 92, 255, 0.4);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       LAYOUT — 3 Column
+       ============================================================ */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr 380px;
+      grid-template-rows: 56px 1fr;
+      height: 100vh;
+      gap: 1px;
+      background: var(--border);
+    }
+
+    /* ============================================================
+       TOP BAR
+       ============================================================ */
+    .top-bar {
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-light), #ff6cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .session-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border-radius: var(--radius-xs);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .mode-tab {
+      padding: 6px 16px;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      color: white;
+    }
+    .mode-tab:hover:not(.active) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: all 0.2s;
+    }
+    .top-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-active);
+    }
+    .top-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* ============================================================
+       LEFT PANEL — Morph Sliders
+       ============================================================ */
+    .left-panel {
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .region-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .region-tab {
+      padding: 5px 10px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .region-tab.active {
+      background: var(--accent);
+      color: white;
+    }
+    .region-tab:hover:not(.active) {
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+    }
+
+    #sliders-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    #sliders-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    #sliders-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #sliders-container::-webkit-scrollbar-thumb {
+      background: var(--bg-hover);
+      border-radius: 3px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 35px;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      transition: background 0.15s;
+    }
+    .slider-row:hover {
+      background: var(--bg-card);
+    }
+    .slider-row.changed {
+      background: rgba(124, 92, 255, 0.08);
+    }
+    .slider-row.changed .slider-label {
+      color: var(--accent-light);
+    }
+
+    .slider-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .morph-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--bg-card);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    .morph-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .morph-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.3);
+    }
+    .slider-row.changed .morph-slider::-webkit-slider-thumb {
+      background: var(--accent-light);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .slider-value {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    #changes-summary {
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .change-count {
+      color: var(--accent-light);
+      font-weight: 600;
+    }
+    .region-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      background: var(--bg-card);
+      border-radius: 4px;
+      font-size: 10px;
+      margin: 0 2px;
+    }
+    .no-changes {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       CENTER — 3D Viewport
+       ============================================================ */
+    .center-panel {
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #face-viewport {
+      flex: 1;
+      position: relative;
+      cursor: grab;
+    }
+    #face-viewport:active {
+      cursor: grabbing;
+    }
+
+    .viewport-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      background: rgba(10, 10, 26, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .view-btn {
+      padding: 6px 12px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: all 0.2s;
+    }
+    .view-btn.active, .view-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .expression-bar {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      background: rgba(10, 10, 26, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .expr-btn {
+      padding: 5px 10px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: all 0.2s;
+    }
+    .expr-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .viewport-hint {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.5;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       RIGHT PANEL — Chat
+       ============================================================ */
+    .right-panel {
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    #chat-messages::-webkit-scrollbar-thumb {
+      background: var(--bg-hover);
+      border-radius: 3px;
+    }
+
+    .message {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      max-width: 95%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-user, .message-patient {
+      background: var(--bg-card);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-doctor {
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.2);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-assistant {
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.12), rgba(124, 92, 255, 0.06));
+      border: 1px solid rgba(124, 92, 255, 0.15);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-system {
+      background: rgba(96, 165, 250, 0.08);
+      align-self: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 6px 14px;
+    }
+
+    .message-header {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .message-assistant .message-header { color: var(--accent-light); }
+    .message-doctor .message-header { color: var(--success); }
+
+    .message-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    #thinking-indicator {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .thinking-dots {
+      display: flex;
+      gap: 4px;
+    }
+    .thinking-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .thinking-dots span:nth-child(1) { animation-delay: 0s; }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    #interim-transcript {
+      display: none;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-area {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    #chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: var(--font);
+      resize: none;
+      outline: none;
+      min-height: 40px;
+      max-height: 120px;
+      transition: border-color 0.2s;
+    }
+    #chat-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    #chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .chat-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #send-btn {
+      padding: 10px 16px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #send-btn:hover {
+      background: var(--accent-light);
+      transform: translateY(-1px);
+    }
+
+    #voice-btn {
+      padding: 8px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #voice-btn:hover {
+      background: var(--bg-hover);
+    }
+    #voice-btn.active {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .pulse {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ============================================================
+       REPORT MODAL
+       ============================================================ */
+    .report-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s;
+    }
+
+    .report-content {
+      background: var(--bg-panel);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .report-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .report-content h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, var(--accent-light), #ff6cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .report-date {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .report-section {
+      margin-bottom: 20px;
+    }
+    .report-section h2 {
+      font-size: 15px;
+      color: var(--accent-light);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .report-section-content {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .report-disclaimer {
+      margin-top: 24px;
+      padding: 12px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--danger);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       VERSIONS
+       ============================================================ */
+    #versions-list {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .version-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .version-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .version-load {
+      padding: 3px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .version-load:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1200px) {
+      .app-layout {
+        grid-template-columns: 260px 1fr 340px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 56px 50vh auto;
+      }
+      .left-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <span class="logo">FacialAI</span>
+        <span class="session-info">Consultation Session</span>
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="text">Text</button>
+          <button class="mode-tab" data-mode="voice">Voice</button>
+          <button class="mode-tab" data-mode="live">Live</button>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <button class="top-btn" id="undo-btn">Undo</button>
+        <button class="top-btn" id="redo-btn">Redo</button>
+        <button class="top-btn" id="reset-btn">Reset</button>
+        <button class="top-btn" id="save-btn">Save Version</button>
+        <button class="top-btn" id="compare-btn">Compare</button>
+        <button class="top-btn" id="report-btn">Report</button>
+      </div>
+    </header>
+
+    <!-- LEFT PANEL: Morph Sliders -->
+    <aside class="left-panel">
+      <div class="panel-header">
+        <span>Morph Controls</span>
+      </div>
+      <div class="region-tabs">
+        <button class="region-tab active" data-region="all">All</button>
+        <button class="region-tab" data-region="full_head">Head</button>
+        <button class="region-tab" data-region="contour">Contour</button>
+        <button class="region-tab" data-region="eyes">Eyes</button>
+        <button class="region-tab" data-region="nose">Nose</button>
+        <button class="region-tab" data-region="mouth">Mouth</button>
+        <button class="region-tab" data-region="ears">Ears</button>
+        <button class="region-tab" data-region="skin">Skin</button>
+      </div>
+      <div id="sliders-container"></div>
+      <div id="changes-summary"><span class="no-changes">No modifications yet</span></div>
+      <div id="versions-list"></div>
+    </aside>
+
+    <!-- CENTER: 3D Viewport -->
+    <main class="center-panel">
+      <div id="face-viewport">
+        <!-- Expression bar -->
+        <div class="expression-bar">
+          <button class="expr-btn" data-expression="smile">Smile</button>
+          <button class="expr-btn" data-expression="big smile">Big Smile</button>
+          <button class="expr-btn" data-expression="frown">Frown</button>
+          <button class="expr-btn" data-expression="surprise">Surprise</button>
+          <button class="expr-btn" data-expression="talking">Talking</button>
+          <button class="expr-btn" data-expression="laugh">Laugh</button>
+        </div>
+
+        <span class="viewport-hint">Drag to rotate &bull; Scroll to zoom</span>
+
+        <!-- View controls -->
+        <div class="viewport-controls">
+          <button class="view-btn active" data-view="front">Front</button>
+          <button class="view-btn" data-view="three-quarter">3/4</button>
+          <button class="view-btn" data-view="profile">Profile R</button>
+          <button class="view-btn" data-view="profile-left">Profile L</button>
+          <button class="view-btn" data-view="above">Above</button>
+          <button class="view-btn" data-view="below">Below</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Chat -->
+    <aside class="right-panel">
+      <div class="panel-header">
+        <span>Consultation Chat</span>
+      </div>
+
+      <div id="chat-messages"></div>
+
+      <div id="thinking-indicator">
+        <div class="thinking-dots">
+          <span></span><span></span><span></span>
+        </div>
+        AI is thinking...
+      </div>
+
+      <div id="interim-transcript"></div>
+
+      <div class="chat-input-area">
+        <textarea id="chat-input" placeholder="Describe what you'd like to change... (e.g., 'make my nose thinner')" rows="1"></textarea>
+        <div class="chat-buttons">
+          <button id="send-btn">Send</button>
+          <button id="voice-btn">Mic</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
